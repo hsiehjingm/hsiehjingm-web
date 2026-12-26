@@ -65,7 +65,7 @@ let people = (site) => {
 }
 
 let page = ({ theme, root, rel, url, preview, title, desc, fonts, skins, body, head = '', cls = '' }) => `<!DOCTYPE html>
-<html lang="zh-Hant-TW" data-root="${root}"${skins ? ` data-style="${skins[0].k}" data-tone="night" data-mode="dark"` : ''} data-rel="${esc(rel)}">
+<html lang="zh-Hant-TW" data-root="${root}"${skins ? ` data-style="${skins[0].k}" data-tone="dusk" data-mode="light"` : ''} data-rel="${esc(rel)}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

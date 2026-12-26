@@ -2,7 +2,7 @@
 import { L, enc, wpw, ix, last, pick, ART, YEAR, WEEK, style, as } from './common.mjs'
 
 
-let [, , sk, tn = 'night', mut] = process.argv, th = style(sk) + ' ' + tn
+let [, , sk, tn = 'dusk', mut] = process.argv, th = style(sk) + ' ' + tn
 let pages = { 首頁: 'index.html', 年度: YEAR + '/index.html', 實戰年: WEEK + '/index.html', 課題: 'topic/aware.html', 觀點: last('6.觀點') + '/index.html', 二字作者: YEAR + '/002.html', 有留言: ART, 長題: pick((a) => a[0].length > 32), 觀點文: pick((a) => ix.dirs[a[3]][1].startsWith('6.觀點')) }
 let sizes = [[320, 640], [360, 640], [390, 844], [430, 932], [461, 900], [600, 960], [701, 900], [768, 1024], [861, 1100], [900, 700], [961, 700], [1024, 768], [1181, 820], [1241, 800], [1280, 640], [1280, 720], [1366, 768], [1440, 900], [1536, 730], [1920, 1080], [2560, 1300]]
 let q = Object.entries(pages), b = await wpw.launchChromium(), bad = [], n = 0, texts = 0

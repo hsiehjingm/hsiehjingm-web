@@ -14,7 +14,7 @@ let run = async (name, opt) => {
     let skin = () => p.evaluate(() => [...document.styleSheets].map((s) => s.href || '').filter((h) => /css\/\w+\.css$/.test(h) && !h.endsWith('/site.css')).map((h) => h.match(/(\w+)\.css$/)[1]).join())
     p.on('console', (m) => ['error', 'warning'].includes(m.type()) && er.push(name + m.text())); p.on('pageerror', (e) => er.push(name + e))
     await go('index.html')
-    await step('第一次來', async () => { ok(t('預設為第一套風格與夜晚'), await at('style') === first && await at('tone') === 'night' && await at('mode') === 'dark' && await skin() === first); ok(t('沒讀過時不出現接著讀'), !(await p.locator('[data-cont]').first().isVisible())) })
+    await step('第一次來', async () => { ok(t('預設為第一套風格與黃昏'), await at('style') === first && await at('tone') === 'dusk' && await at('mode') === 'light' && await skin() === first); ok(t('沒讀過時不出現接著讀'), !(await p.locator('[data-cont]').first().isVisible())) })
     await step('風格在課題左邊', async () => { let a = await p.locator('.top .sty').boundingBox(); ok(t('看得到風格鈕'), a && a.height >= 40 && (await p.locator('.top .sty').textContent()).includes('風格')); if (!T) { let k = await p.locator('.top a', { hasText: '課題' }).boundingBox(); ok(t('風格在課題左邊'), a.x + a.width <= k.x + 1) } })
     let openP = async () => { await hit(p.locator('.top .sty')); await p.waitForTimeout(250) }
     await step('風格面板', async () => {
@@ -22,7 +22,7 @@ let run = async (name, opt) => {
         ok(t('縮圖有載入'), await q.locator('img').evaluateAll((v) => v.every((i) => i.complete && i.naturalWidth === 600))); let r = await q.boundingBox(); ok(t('面板在畫面內'), r.x >= 0 && r.y >= 0 && r.x + r.width <= opt.viewport.width && r.y + r.height <= opt.viewport.height + 1, JSON.stringify(r))
         for (let [a, z] of [[other, '換過去'], [sk, '換回來'], ...(sk === first ? [] : [[first, '再換'], [sk, '再換回']])]) { if (await at('style') === a) continue; await hit(q.locator(`[data-s=${a}]`)); await p.waitForTimeout(1500); ok(t(z), await at('style') === a && await skin() === a && await q.locator(`[data-s=${a}]`).getAttribute('aria-pressed') === 'true' && await q.locator('[aria-pressed=true][data-s]').count() === 1, await at('style') + await skin()) }
         if (await at('style') !== sk) { await hit(q.locator(`[data-s=${sk}]`)); await p.waitForTimeout(1500) }
-        ok(t('換風格不動時段'), await at('tone') === 'night')
+        ok(t('換風格不動時段'), await at('tone') === 'dusk')
         for (let k of ['dawn', 'day', 'dusk', 'night']) { let b0 = await bg(); await hit(q.locator(`[data-t=${k}]`)); await p.waitForTimeout(950); ok(t('面板換時段 ' + k), await at('tone') === k && await at('mode') === (k === 'night' ? 'dark' : 'light') && await bg() !== b0 && (await q.locator('img').first().getAttribute('src')).includes('cover-' + k)) }
         await hit(q.locator('[data-act=close]')); await p.waitForTimeout(200); ok(t('面板關閉'), !(await q.isVisible())); await p.reload(); await p.waitForTimeout(400); ok(t('重開仍是所選風格'), await at('style') === sk && await skin() === sk)
     })

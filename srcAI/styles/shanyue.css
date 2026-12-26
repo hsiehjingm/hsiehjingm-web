@@ -2,7 +2,7 @@
 :root { --bg: #f5f7f3; --ink: #1c3037; --muted: #566a6f; --surface: #e8eeea; --rule: #cdd8d4; --accent: #a9551f; --link: #0d5c70; --blue: #14508f; --red: #a93226; --mark: #ffe3a3; --rad: 6px; --m: clamp(20px, 5vw, 72px); --hh: clamp(560px, 100svh, 1100px);
     --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; --serif: "Noto Serif TC", "PMingLiU", serif; --kai: "Iansui", "DFKai-SB", "BiauKai", serif; --sh: 0 18px 50px -18px rgb(20 50 60 / .35); }
 [data-tone=day] { --bg: #f4f9f7; --surface: #e5efeb; }
-[data-tone=dusk] { --bg: #f8f4ee; --surface: #efe8de; --rule: #ddd1c2; }
+[data-tone=dusk] { --bg: #f8f4ee; --surface: #efe8de; --rule: #ddd1c2; --muted: #4c5f64; }
 [data-tone=night] { --bg: #0c1720; --ink: #dfe7e4; --muted: #9db0b3; --surface: #152632; --rule: #2a404c; --accent: #f0bf7c; --link: #93cedb; --blue: #9cc3f0; --red: #f0a090; --mark: #6b5320; --sh: 0 18px 50px -14px rgb(0 0 0 / .7); color-scheme: dark; }
 h1, h2 { font-family: var(--serif); font-weight: 600; }
 i, em { font-style: normal; }
@@ -43,7 +43,7 @@ small { font-size: 15px; }
 :is([data-tone=dawn], [data-tone=day]) :is(.op h1, .ask) { text-shadow: 0 0 22px rgb(255 255 255 / .55); }
 :is([data-tone=dawn], [data-tone=day]) .btn { background: #173f4a; color: #fff; }
 :is([data-tone=dawn], [data-tone=day]) .btn2 { background: rgb(255 255 255 / .62); color: #173f4a; }
-[data-tone=dusk] .scene::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgb(40 26 34 / .66), rgb(40 26 34 / .46) 34%, transparent 68%); }
+[data-tone=dusk] .scene::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(40 26 34 / .34), transparent 150px), linear-gradient(100deg, rgb(40 26 34 / .66), rgb(40 26 34 / .46) 34%, transparent 68%); }
 
 .home .tp, .cont, .wk, .home .ys { max-width: 1440px; margin: 0 auto; padding-left: var(--m); padding-right: var(--m); }
 .home h2, .nr h2, .dir h2 { font-size: clamp(27px, 2.7vw, 38px); letter-spacing: .03em; }
