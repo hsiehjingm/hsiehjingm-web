@@ -37,7 +37,7 @@ site.today = new Date()
 
 write('css/site.css', fs.readFileSync('./srcAI/shared/base.css', 'utf8') + (T.skins ? '' : fs.readFileSync(`./srcAI/themes/${theme}.css`, 'utf8')))
 write('js/site.js', fs.readFileSync('./srcAI/shared/site.js', 'utf8') + (T.js || ''))
-for (let fn of T.res || ['bg.jpg', 'xiejin.jpg', 'icon.jpg']) write(`img/${fn}`, fs.readFileSync(`./res/${fn}`))
+for (let fn of T.res || ['xiejin.jpg', 'icon.jpg']) write(`img/${fn}`, fs.readFileSync(`./res/${fn}`))
 
 //搜尋與目錄用之索引
 let dirs = [site.root]
