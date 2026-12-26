@@ -1,54 +1,21 @@
 import path from 'path'
-import fs from 'fs'
-import _ from 'lodash-es'
 import w from 'wsemi'
-import prettier from 'prettier'
 import cvPage from './cvPage.mjs'
 
 
-let fdPages=`./pages`
-if(!w.fsIsFolder(fdPages)){
-    w.fsCreateFolder(fdPages)
-}
+let fdPages = './pages'
 
-let fdRela='./rela'
-
-let cvPages=async()=>{
-
-    let fpRela=path.resolve(fdRela,'rela.json')
-    let kpRela=fs.readFileSync(fpRela,'utf8')
-    kpRela=JSON.parse(kpRela)
-    // console.log('kpRela',kpRela)
-
-    let vfps=w.fsTreeFolder(fdPages,null)
-    // console.log('vfps',vfps)
-
-    let t=`.html-conv.txt`
-    vfps=_.filter(vfps,(v)=>{
-        return w.strright(v.name,14)===t
+//將pages內之底稿轉成html, 圖片內嵌; drafts為copyDrafts之回傳, src用以尋找本機圖片; 底稿未變者略過, all為true則全部重轉; 回傳[rel]
+let cvPages = async(drafts, { all = false } = {}) => {
+    let rs = []
+    await w.pmSeries(drafts, async(v) => {
+        let rel = v.rel.replace('.html-conv.txt', '.html')
+        if (all || !v.same) {
+            await cvPage(v.src, path.join(fdPages, v.rel), path.join(fdPages, rel))
+        }
+        rs.push(rel)
     })
-    // console.log('vfps',vfps)
-
-    await w.pmSeries(vfps,async(v)=>{
-        // console.log('v',v)
-
-        let fpSrc=v.path
-        // console.log('fpSrc',fpSrc)
-
-        let fpTar=fpSrc.replace(t,'.html')
-        // console.log('fpTar',fpTar)
-
-        let fpRef=_.get(kpRela,fpSrc,'')
-        // console.log('fpRef',fpRef)
-
-        // console.log('fpSrc',fpSrc)
-        // console.log('fpTar',fpTar)
-        // console.log('fpRef',fpRef)
-
-        await cvPage(fpRef,fpSrc,fpTar)
-        
-    })
-    
+    return rs
 }
 
 

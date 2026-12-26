@@ -1,0 +1,23 @@
+//I版 一點: 八種處境各一幅水墨, 朱紅之點(讀者)由網頁另外畫上
+import fs from 'fs'
+export let code = fs.readFileSync(new URL('./ink.js', import.meta.url), 'utf8') + '\nlet small = (c) => { let k = .8, o = new OffscreenCanvas(c.width * k, c.height * k), g = o.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, o.width, o.height); return o }\n'
+export default {
+    //一圓: 自己
+    self: [() => { let k = INK(1400, 1200, 3), p = []; for (let i = 0; i <= 40; i++) { let a = -1.05 + i / 40 * 5.95, r = 400 + 26 * Math.sin(a * 1.5) - i * .9; p.push([700 + Math.cos(a) * r * 1.04, 610 + Math.sin(a) * r]) } k.bloom(560, 860, 210, .16, 4); k.stroke(k.curve(p, 700), (t) => 128 - 46 * t + 20 * Math.sin(t * 9), { dry: [.24, 1.12], taper: [.02, .1] }); return small(k.done()) }],
+    //由亂到靜: 情緒
+    mood: [() => { let k = INK(1400, 1200, 8); k.wash((x, y) => .1 * k.ss(.05, .5, k.fbm(x / 420, y / 160, 4)) * k.ss(1000, 200, y)); for (let i = 0; i < 7; i++) { let y = 250 + i * 122, a = 118 * (1 - i / 6) ** 1.6, p = []; for (let j = 0; j <= 14; j++) p.push([110 + j * 86 + (i % 2) * 20, y + Math.sin(j * (1.5 - i * .12) + i * 2.1) * a + (k.rnd() - .5) * a * .7]); k.stroke(k.curve(p, 420), 60 - i * 5.5, { dry: [.1 + i * .05, 1.1 - i * .03], k: i * 13, ink: 1 - i * .05 }) } return small(k.done()) }],
+    //大者護小者: 父母與孩子
+    kin: [() => { let k = INK(1400, 1200, 14); k.bloom(700, 900, 330, .15, 2); k.stroke(k.curve([[170, 1010], [260, 640], [470, 330], [760, 235], [1030, 380], [1180, 660], [1240, 960]], 560), (t) => 150 - 70 * t, { dry: [.3, 1.1], taper: [.03, .1] }); k.stroke(k.curve([[560, 1010], [610, 850], [730, 760], [850, 840], [900, 1000]], 300), (t) => 66 - 26 * t, { dry: [.3, 1], k: 40 }); return small(k.done()) }],
+    //兩筆相倚成人字: 伴侶
+    love: [() => { let k = INK(1400, 1200, 21); k.bloom(735, 420, 230, .15, 6); k.stroke(k.curve([[790, 170], [720, 430], [560, 740], [250, 1030]], 420), (t) => 132 - 74 * t, { dry: [.32, 1.12], taper: [.03, .16] }); k.stroke(k.curve([[640, 560], [800, 720], [980, 880], [1230, 1000]], 420), (t) => 62 + 88 * Math.sin(t * 2.5) - 8, { dry: [.45, 1.1], taper: [.05, .14], k: 30 }); return small(k.done()) }],
+    //一步一步: 工作
+    work: [() => { let k = INK(1400, 1200, 33); k.wash((x, y) => .1 * k.ss(0, .5, k.fbm(x / 500, y / 240, 4)) * k.ss(300, 1100, y)); for (let i = 0; i < 6; i++) { let x = 130 + i * 180, y = 1030 - i * 152, w = 270 - i * 12; k.stroke(k.curve([[x, y + 8], [x + w * .5, y - 8], [x + w, y + 2]], 200), 92 - i * 11, { dry: [.3, .9 + i * .05], k: i * 11, taper: [.05, .12] }) } return small(k.done()) }],
+    //一筆落下, 散成點: 身體與告別
+    body: [() => { let k = INK(1400, 1200, 47); k.bloom(730, 1010, 190, .2, 3); k.stroke(k.curve([[640, 60], [668, 330], [648, 600], [706, 880]], 460), (t) => 150 - 92 * t, { dry: [.12, 1.2], taper: [.03, .3] }); for (let i = 0; i < 46; i++) { let t = k.rnd(), x = 690 + (k.rnd() - .5) * (90 + 520 * t), y = 800 + t * 330, r = 2 + (k.rnd() ** 3) * 15 * (1 - t * .5); k.wash((a, b) => .85 * (1 - k.ss(r * .8, r * 1.1, Math.hypot(a - x, (b - y) * .92) + k.n2(a / 9, b / 9) * r * .3)), x - 24, y - 24, x + 24, y + 24) } return small(k.done()) }],
+    //墨入清水: 覺察
+    aware: [() => { let k = INK(1400, 1200, 58); for (let [r, d, z] of [[500, .2, 1], [360, .3, 7], [215, .5, 3]]) k.wash((x, y) => { let dx = x - 700, dy = y - 600, p = Math.hypot(dx, dy) / r, w = p + .16 * k.fbm(dx / r * 1.5 + z, dy / r * 1.5, 4) + .035 * k.fbm(dx / 30 + z, dy / 30, 3); return d * ((1 - k.ss(.2, 1, w)) * (.6 + .6 * k.fbm(dx / 190 + z, dy / 190, 5)) + .62 * Math.exp(-(((w - .97) / .02) ** 2)) + .2 * Math.exp(-(((w - .9) / .06) ** 2))) }); k.bloom(700, 600, 96, .9, 12); return small(k.done(0)) }],
+    //一行一行: 讀書與文學
+    book: [() => { let k = INK(1400, 1200, 66); k.wash((x, y) => .1 * k.ss(0, .5, k.fbm(x / 240, y / 520, 4)) * k.ss(1200, 900, y)); for (let i = 0; i < 5; i++) { let x = 1160 - i * 222, y = 130 + k.rnd() * 50, end = i === 4 ? 640 : 1050 + k.rnd() * 60, p = [], n = Math.round((end - y) / 62), z = 1; for (let j = 0; j <= n; j++) { z = k.rnd() < .72 ? -z : z; p.push([x + z * (16 + k.rnd() * 46) * Math.sin(j / n * 3.1 + .25), y + (end - y) * (j + (k.rnd() - .5) * .75) / n]) } let ph = k.rnd() * 9; k.stroke(k.curve(p, 900), (t) => 17 + 26 * Math.abs(Math.sin(t * n * .82 + ph)) + 9 * k.n2(t * 7, i), { dry: [.45, .8], k: i * 17, taper: [.015, .05] }) } return small(k.done()) }],
+    //遠山淡墨: 頁首頁尾
+    hills: [() => { let k = INK(2400, 640, 71); k.hill(230, 260, 1.1, .16, 150, 1); k.hill(330, 230, 1.4, .3, 130, 5); k.hill(440, 220, 1.8, .55, 120, 9); let im = k.g.getImageData(0, 0, 2400, 640); for (let i = 3; i < im.data.length; i += 4) im.data[i] *= k.ss(640, 380, Math.floor((i >> 2) / 2400)); k.g.putImageData(im, 0, 0); return small(k.done(0)) }],
+}

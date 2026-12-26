@@ -1,0 +1,119 @@
+/* 各版型共用: 重設, 文章內容, 搜尋與目錄視窗. 顏色一律用變數, 由各版型給值 */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 90px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 18px; line-height: 1.75; overflow-wrap: anywhere; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; }
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; height: auto; display: block; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[hidden] { display: none !important; }
+
+/* 文章: 字級可由讀者調整(--fs) */
+.txt { font-size: var(--fs, 19px); line-height: 1.95; }
+.txt p { margin-bottom: 1em; text-wrap: pretty; }
+.txt p.gap { height: .4em; margin: 0; }
+.txt .t-center { text-align: center; }
+.txt .t-right { text-align: right; }
+.txt .c-b { color: var(--blue); }
+.txt .c-r { color: var(--red); }
+.txt a { color: var(--link); text-decoration: underline; text-underline-offset: .2em; }
+.txt .kai { font-family: var(--kai); }
+.txt img { display: inline-block; margin: .5em .4em .5em 0; vertical-align: top; }
+.txt .tb { overflow-x: auto; margin: 0 0 1.2em; }
+.txt table { border-collapse: collapse; line-height: 1.6; min-width: 520px; }
+.txt td { border: 1px solid var(--rule); padding: 8px 12px; vertical-align: top; }
+.txt h2 { text-wrap: pretty; font-size: 1.4em; margin: 2em 0 .8em; scroll-margin-top: 90px; }
+.txt > :first-child h2:first-child, .txt > h2:first-child { margin-top: 0; }
+.re { font-family: var(--kai); }
+.re p { margin-bottom: .5em; }
+
+/* 字級 */
+.fs { display: inline-flex; align-items: center; gap: 4px; }
+.fs button { width: 40px; height: 40px; line-height: 40px; text-align: center; border-radius: var(--rad); }
+.fs button:nth-of-type(1) { font-size: 15px; }
+.fs button:nth-of-type(2) { font-size: 19px; }
+.fs button:nth-of-type(3) { font-size: 24px; }
+.fs button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+
+/* 搜尋與目錄視窗 */
+dialog { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; color: var(--ink); background: var(--bg); }
+dialog::backdrop { background: rgb(0 0 0 / .55); }
+.dlg-top { display: flex; align-items: center; gap: 12px; padding: 14px 20px; position: sticky; top: 0; background: var(--bg); z-index: 1; }
+.dlg-x { flex: 0 0 auto; height: 44px; padding: 0 16px; border-radius: var(--rad); background: var(--surface); margin-left: auto; }
+#find { width: min(860px, 100vw); height: min(780px, 92dvh); margin: 4dvh auto auto; overflow: auto; border-radius: var(--rad); }
+#find input { flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 2px solid var(--ink); border-radius: var(--rad); background: #fff; color: #111; font-size: 18px; }
+#find .n { padding: 4px 20px 8px; color: var(--muted); font-size: 16px; }
+#find li a { display: block; padding: 12px 20px; }
+#find li b { display: block; font-size: 19px; line-height: 1.5; }
+#find li span { display: block; color: var(--muted); font-size: 16px; line-height: 1.6; }
+#find mark { background: var(--mark); color: inherit; }
+#menu { width: min(440px, 92vw); height: 100dvh; margin: 0 0 0 auto; overflow: auto; }
+#menu .tree { padding: 0 20px 24px; }
+#menu .tree ul ul { padding-left: 18px; }
+#menu .tree a { display: block; padding: 8px 0; line-height: 1.5; }
+#menu .tree li > div { display: flex; align-items: flex-start; }
+#menu .tree li > div a { flex: 1; min-width: 0; }
+#menu .tree button { flex: 0 0 44px; height: 43px; }
+#menu .tree button svg { width: 14px; height: 14px; transition: transform .18s; }
+#menu .tree button[aria-expanded=true] svg { transform: rotate(90deg); }
+#menu .tree [aria-current] { font-weight: 700; color: var(--link); }
+#menu .ct { padding: 20px; background: var(--surface); }
+#menu .ct a { display: block; padding: 6px 0; text-decoration: underline; text-underline-offset: .2em; }
+@media (hover: hover) {
+    #find li a:hover { background: var(--surface); }
+    #menu .tree a:hover { color: var(--link); }
+    .fs button:hover:not([aria-pressed=true]) { background: var(--surface); }
+}
+@media (max-width: 640px) {
+    #find { width: 100vw; height: 100dvh; margin: 0; border-radius: 0; }
+    .dlg-top { padding: 10px 16px; }
+    #find li a, #find .n { padding-left: 16px; padding-right: 16px; }
+}
+/* 風格與時段 */
+.ask span { display: none; }
+[data-tone=dawn] .ask .dawn, [data-tone=day] .ask .day, [data-tone=dusk] .ask .dusk, [data-tone=night] .ask .night { display: inline; }
+.tones { display: flex; gap: 4px; }
+.tones:empty { display: none; }
+.tones button { flex: 1; padding: 0 16px; line-height: 44px; border-radius: 22px; font-size: 16px; }
+.tones button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+#style { width: min(620px, 100vw); margin: 76px clamp(12px, 4vw, 60px) auto auto; max-height: calc(100dvh - 96px); overflow: auto; border-radius: 16px; box-shadow: 0 0 0 1px var(--rule), 0 24px 70px -20px rgb(0 0 0 / .55); }
+/* 面板背後不加暗: 讀者要看著原本的配色來選. 邊界改以細線與陰影表示 */
+#style::backdrop { background: transparent; }
+#style .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; padding: 4px 20px 18px; }
+#style .cards button { display: block; text-align: left; white-space: normal; border-radius: 12px; padding: 8px 8px 14px; }
+#style .cards img { width: 100%; border-radius: 8px; }
+#style .cards b { display: flex; align-items: center; gap: 10px; font: 700 22px/1.5 var(--serif, inherit); padding: 10px 6px 0; }
+#style .cards span { display: block; padding: 0 6px; color: var(--muted); font-size: 16px; line-height: 1.6; }
+#style .cards [aria-pressed=true] { background: var(--surface); }
+#style .cards [aria-pressed=true] b::after { content: "使用中"; font: 400 15px/26px var(--sans); padding: 0 10px; border-radius: 13px; background: var(--ink); color: var(--bg); }
+#style .tones { margin: 0 20px 14px; background: var(--surface); border-radius: 26px; padding: 4px; }
+#style .msg:not(:empty) { padding: 0 24px 16px; color: var(--red); }
+::view-transition { pointer-events: none; }
+/* 換風格之當下不跑元件自己的漸變, 否則前一套之樣子會疊影 */
+[data-vt=style] * { transition: none !important; }
+[data-vt=tone]::view-transition-old(root), [data-vt=tone]::view-transition-new(root) { animation-duration: .8s; }
+@media (prefers-reduced-motion: no-preference) {
+    [data-vt=style]::view-transition-old(root) { animation: none; }
+    [data-vt=style]::view-transition-new(root) { animation: spread 1s cubic-bezier(.4, 0, .2, 1); mix-blend-mode: normal; }
+}
+@keyframes spread { from { clip-path: circle(0 at var(--vx) var(--vy)); } to { clip-path: circle(var(--vr) at var(--vx) var(--vy)); } }
+@media (hover: hover) { .tones button:hover:not([aria-pressed=true]), #style .cards button:hover:not([aria-pressed=true]) { background: var(--rule); } }
+@media (max-width: 640px) {
+    #style { width: 100vw; margin: auto 0 0; border-radius: 18px 18px 0 0; max-height: 86dvh; }
+    #style .cards { grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 10px 14px; } #style .cards b { font-size: 20px; } #style .cards span { font-size: 15px; } #style .tones { margin: 0 14px 14px; } .tones button { padding: 0; }
+}
+/* 預覽之切換列 */
+.pvbar { display: none; }
+.pv { padding-bottom: 48px; --pv: 48px; }
+.pv .pvbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; height: 48px; display: flex; justify-content: center; align-items: stretch; background: #000; color: #fff; font: 17px/48px "Microsoft JhengHei", "PingFang TC", sans-serif; }
+.pvbar a, .pvbar button { padding: 0 16px; color: #fff; text-decoration: none; }
+.pvbar b { font-weight: 700; margin-right: 6px; }
+.pvbar [aria-current] { background: #fff; color: #000; }
+@media (hover: hover) { .pvbar a:hover:not([aria-current]), .pvbar button:hover { background: #444; } }
+@media (max-width: 860px) { .pvbar span { display: none; } .pvbar b { margin: 0; } .pvbar a, .pvbar button { padding: 0 min(13px, 3vw); } .pvbar { font-size: 16px; } }
+@media print { header, footer, dialog, .fs, .pn { display: none !important; } }

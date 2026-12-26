@@ -64,19 +64,16 @@ async function downloadImg(url) {
     return b64
   }
 
-  try {
-
-    let fpImg=await core(url,key)
-
-    let b64=getImgB64(fpImg)
-    // console.log('b64',b64)
-
-    fs.writeFileSync(fpB64,b64,'utf8')
-
-  } 
-  catch (err) {
-    console.log(err)
+  let fpImg=await core(url,key)
+  if(!fpImg){
+    throw new Error(`圖片下載失敗[${url}]`)
   }
+
+  let b64=getImgB64(fpImg)
+
+  fs.writeFileSync(fpB64,b64,'utf8')
+
+  return b64
 
 }
 

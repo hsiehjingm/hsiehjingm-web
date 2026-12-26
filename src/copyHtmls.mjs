@@ -1,51 +1,49 @@
 import path from 'path'
 import fs from 'fs'
 import _ from 'lodash-es'
-import w from 'wsemi'
+import * as cheerio from 'cheerio'
 import kpm from './kpMapping.mjs'
 
 
-let fdPages=`./pages`
-if(!w.fsIsFolder(fdPages)){
-    w.fsCreateFolder(fdPages)
-}
-// w.fsCleanFolder(fdPages)
+let fdPages = './pages'
 
-let t='D:\\專案-謝錦讀書會程式處理網站內容\\'
-
-let cvfp=(fp)=>{
-    fp=fp.replace(t,'')
-    fp=kpm.cv(fp)
-    fp=path.resolve(fdPages,fp)
-    return fp
+//題目前之流水號, 題目在第1段或第2段(前面有日期列者)
+let getNo = (html) => {
+    let $ = cheerio.load(html)
+    let ts = $('p').slice(0, 2).toArray().map((el) => $(el).text().trim())
+    return ts.map((t) => /^(\d{3})(?!\d)/.exec(t)?.[1]).find(Boolean)
 }
 
-let copyHtmls=async(fdSrc)=>{
-
-    let vfps=w.fsTreeFolder(fdSrc,null)
-    // console.log('vfps',vfps)
-
-    vfps=_.filter(vfps,(v)=>{
-        let b1=kpm.ndcv(v.path)
-        let b2=w.getFileNameExt(v.name)==='html'
-        let b=b1 && b2
-        return b
+//複製切分好之html至pages, 位置依kpMapping; 回傳[rel]
+let copyHtmls = async(fdSrc) => {
+    let rs = []
+    _.each(kpm.kpAl, (to, from) => {
+        let fd = path.join(fdSrc, from)
+        let fns = fs.readdirSync(fd).filter((fn) => fn.endsWith('.html')).sort()
+        if (fns.length === 0) {
+            throw new Error(`${fd} 沒有html`)
+        }
+        _.each(fns, (fn) => {
+            let html = fs.readFileSync(path.join(fd, fn), 'utf8')
+            let name = fn
+            if (from.includes('/實戰文/')) {
+                let no = getNo(html)
+                if (!no) {
+                    throw new Error(`${from}/${fn} 取不到流水號`)
+                }
+                name = `${no}.html`
+            }
+            let rel = `${to}/${name}`
+            if (rs.includes(rel)) {
+                throw new Error(`${from}/${fn} 之流水號重複: ${name}`)
+            }
+            let fpTar = path.join(fdPages, rel)
+            fs.mkdirSync(path.dirname(fpTar), { recursive: true })
+            fs.writeFileSync(fpTar, html, 'utf8')
+            rs.push(rel)
+        })
     })
-    // console.log('vfps',vfps)
-
-    _.each(vfps,(v)=>{
-
-        let fpSrc=v.path
-
-        let fpTar=v.path
-        fpTar=fpTar.replaceAll('/','\\')
-        fpTar=cvfp(fpTar)
-
-        console.log(fpSrc,'=>',fpTar)
-        w.fsCopyFile(fpSrc,fpTar)
-
-    })
-
+    return rs
 }
 
 

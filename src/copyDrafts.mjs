@@ -5,60 +5,29 @@ import w from 'wsemi'
 import kpm from './kpMapping.mjs'
 
 
-let fdPages=`./pages`
-if(!w.fsIsFolder(fdPages)){
-    w.fsCreateFolder(fdPages)
-}
-// w.fsCleanFolder(fdPages)
+let fdPages = './pages'
+let ext = '.html-conv.txt'
 
-let fdRela='./rela'
-if(!w.fsIsFolder(fdRela)){
-    w.fsCreateFolder(fdRela)
-}
-// w.fsCleanFolder(fdRela)
-
-let t='D:\\- 061 -        謝錦讀書會\\16. 網站內容\\v3\\'
-
-let cvfp=(fp)=>{
-    fp=fp.replace(t,'')
-    // fp=w.strdelleft(fp,2)
-    fp=path.resolve(fdPages,fp)
-    return fp
-}
-
-let copyDrafts=async(fdSrc)=>{
-
-    let vfps=w.fsTreeFolder(fdSrc,null)
-    // console.log('vfps',vfps)
-
-    let t=`.html-conv.txt`
-    vfps=_.filter(vfps,(v)=>{
-        return w.strright(v.name,14)===t //過濾完剩檔案
-    })
-    // console.log('vfps',vfps)
-
-    let kp={}
-    _.each(vfps,(v)=>{
-
-        let fpSrc=v.path
-
-        let b=kpm.ndrp(v.path)
-        if(b){
-            return true //跳出換下一個
+//複製底稿(<名稱>.html-conv.txt)至pages, 相對路徑不變; 回傳[{ rel, src, same }], same為與前次相同且已有html
+let copyDrafts = async(fdSrc) => {
+    let rs = []
+    _.each(w.fsTreeFolder(fdSrc, null), (v) => {
+        if (v.isFolder || !v.name.endsWith(ext)) {
+            return
         }
-
-        let fpTar=cvfp(v.path)
-
-        console.log(fpSrc,'=>',fpTar)
-        w.fsCopyFile(fpSrc,fpTar)
-
-        kp[fpTar]=fpSrc
-        
+        let rel = path.relative(fdSrc, v.path).replaceAll('\\', '/')
+        if (kpm.ndrp(rel)) {
+            return
+        }
+        let fpTar = path.join(fdPages, rel)
+        fs.mkdirSync(path.dirname(fpTar), { recursive: true })
+        let same = fs.existsSync(fpTar) && fs.existsSync(fpTar.replace(ext, '.html')) && fs.readFileSync(fpTar).equals(fs.readFileSync(v.path))
+        if (!same) {
+            fs.copyFileSync(v.path, fpTar)
+        }
+        rs.push({ rel, src: v.path, same })
     })
-
-    let fpRela=path.resolve(fdRela,'rela.json')
-    fs.writeFileSync(fpRela,JSON.stringify(kp,null,2),'utf8')
-
+    return rs
 }
 
 
